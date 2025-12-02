@@ -104,6 +104,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:latest
     env:
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
     steps:
@@ -112,5 +113,5 @@ jobs:
         uses: railwayapp/railway-action@v1
         with:
           railwayToken: ${{ secrets.RAILWAY_TOKEN }}
-      - run: docker build -t myapp:latest .
+      - run: docker build -t recipe:latest .
       - run: railway up --yes
