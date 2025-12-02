@@ -111,4 +111,4 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Deploy to Railway
-        run: railway up --service=${{ env.SVC_ID }}
+        run: railway up --service=${{ env.SVC_ID }} --env RAILS_MASTER_KEY=${{ secrets.RAILS_MASTER_KEY }}
