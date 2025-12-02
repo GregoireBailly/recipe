@@ -32,7 +32,9 @@ def strip_quantity(s)
     extra-virgin virgin
     large small medium
     divided halved quartered
-    finely coarsely
+    finely coarsely thickly thinly
+    starched riced trimmed
+    more
   ]
   s.gsub!(/\b(#{descriptors.join("|")})\b/, "")
 
@@ -40,6 +42,13 @@ def strip_quantity(s)
   s.gsub!(/,?\s*to taste/, "")
   s.gsub!(/,?\s*or to taste/, "")
   s.gsub!(/,?\s*or more to taste/, "")
+  # for garnish
+  s.gsub!(/,?\s*for garnish/, "")
+  # as needed
+  s.gsub!(/,?\s*as needed/, "")
+  s.gsub!(/,?\s*for dipping/, "")
+
+  
 
   # Remove dashes and extra punctuation
   s.gsub!(/[-–—,.\/%*]/, " ")
