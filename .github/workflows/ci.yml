@@ -106,12 +106,9 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/railwayapp/cli:latest
     env:
+      SVC_ID: 37e9f032-a358-4445-826e-f0de2da27949
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
     steps:
       - uses: actions/checkout@v3
-      - name: Login to Railway
-        uses: railwayapp/railway-action@v1
-        with:
-          railwayToken: ${{ secrets.RAILWAY_TOKEN }}
-      - run: docker build -t recipe:latest .
-      - run: railway up --yes
+      - name: Deploy to Railway
+        run: railway up --yes
