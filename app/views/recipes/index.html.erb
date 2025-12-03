@@ -1,0 +1,40 @@
+<h1>Search Recipes</h1>
+
+<%= form_with url: search_recipes_path, method: :get, local: false, id: "recipe-search-form" do |f| %>
+  <select id="ingredient-select" name="ingredient_ids[]" multiple></select>
+  <%= f.submit "Search" %>
+<% end %>
+
+<div id="recipe-results">
+  <% @recipes&.each do |recipe| %>
+    <div class="recipe-card">
+      <h2><%= recipe.title %></h2>
+      <p>Category: <%= recipe.category %></p>
+    </div>
+  <% end %>
+</div>
+
+<%= javascript_include_tag "https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js" %>
+<%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const select = document.getElementById('ingredient-select');
+  const choices = new Choices(select, {
+    removeItemButton: true,
+    searchResultLimit: 10,
+    placeholderValue: 'Type ingredients...',
+    searchPlaceholderValue: 'Search ingredients'
+  });
+
+  // Fetch autocomplete from IngredientsController
+  select.addEventListener('search', async (event) => {
+    const q = event.detail.value;
+    if (!q) return;
+
+    const res = await fetch("<%= autocomplete_ingredients_path %>?q=" + encodeURIComponent(q));
+    const items = await res.json();
+    choices.setChoices(items, 'id', 'name', true);
+  });
+});
+</script>
