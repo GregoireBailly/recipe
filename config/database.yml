@@ -88,7 +88,10 @@ production:
     url: <%= ENV['DATABASE_URL'] %>
   cache:
     <<: *primary
+    url: <%= ENV['DATABASE_URL'] %>
   queue:
     <<: *primary
+    url: <%= ENV['DATABASE_URL'] %>
   cable:
     <<: *primary
+    url: <%= ENV['DATABASE_URL'] %>
