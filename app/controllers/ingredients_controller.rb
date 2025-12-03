@@ -8,7 +8,7 @@ class IngredientsController < ApplicationController
   private
 
   def ingredients(substring)
-    fetch_ingredient_suggestions(substring).limit(10).pluck(:id, :name).map { |id, name| { id: id, name: name } }
+    fetch_ingredient_suggestions(substring).limit(10).pluck(:id, :name).map { |id, name| { id: id, name: name.titleize } }
   end
 
   def fetch_ingredient_suggestions(substring)
