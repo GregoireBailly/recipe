@@ -8,7 +8,7 @@ require 'json'
 file_path = Rails.root.join("db", "data", "recipes-en.json")
 json = JSON.parse(File.read(file_path))
 
-json.first(20).each do |r|
+json.first(2000).each do |r|
   recipe = Recipe.find_or_initialize_by(title: r["title"])
   recipe.assign_attributes(
     cook_time: r["cook_time"],
