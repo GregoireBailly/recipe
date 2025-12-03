@@ -16,4 +16,8 @@ class RecipesController < ApplicationController
 
     render :index
   end
+
+  def show
+    @recipe = Recipe.includes(:recipe_ingredients).find(params[:id])
+  end
 end

@@ -10,10 +10,16 @@
 
 <div id="recipe-results">
   <% @recipes&.each do |recipe| %>
-    <div class="recipe-card">
-      <h2><%= recipe.title %></h2>
-      <p><strong>Category:</strong> <%= recipe.category %></p>
-    </div>
+    <%= link_to recipe_path(recipe), class: "recipe-card-link" do %>
+      <div class="recipe-card">
+        <% if recipe.image.present? %>
+          <img src="<%= recipe.image %>" alt="<%= recipe.title %>" class="recipe-image" />
+        <% end %>
+
+        <h2><%= recipe.title %></h2>
+        <p><strong>Category:</strong> <%= recipe.category %></p>
+      </div>
+    <% end %>
   <% end %>
 </div>
 
@@ -21,6 +27,7 @@
 <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" %>
 
 <style>
+/* Search section */
 .search-container {
   margin-bottom: 20px;
 }
@@ -39,12 +46,45 @@
   cursor: pointer;
 }
 
+/* Recipe list layout */
+#recipe-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Make entire card clickable */
+.recipe-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+/* Card styling */
 .recipe-card {
   padding: 12px;
-  margin-bottom: 10px;
   border-radius: 6px;
   background: #f7f7f7;
   border: 1px solid #ddd;
+  width: 250px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+  text-align: center;
+}
+
+.recipe-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Image styling */
+.recipe-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 10px;
 }
 </style>
 
@@ -80,7 +120,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!e.target.classList.contains('choices__input--cloned')) return;
 
     const q = e.target.value.trim();
-
     const url = "<%= autocomplete_ingredients_path %>" + (q ? ("?q=" + encodeURIComponent(q)) : "");
     const res = await fetch(url);
     const items = await res.json();

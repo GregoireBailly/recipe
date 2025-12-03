@@ -1,0 +1,60 @@
+<h1><%= @recipe.title %></h1>
+
+<div class="recipe-show-container">
+
+  <%# IMAGE %>
+  <% if @recipe.image.present? %>
+    <img src="<%= @recipe.image %>" alt="<%= @recipe.title %>" class="recipe-show-image" />
+  <% end %>
+
+  <div class="recipe-info">
+    <p><strong>Author:</strong> <%= @recipe.author %></p>
+    <p><strong>Category:</strong> <%= @recipe.category %></p>
+    <p><strong>Cuisine:</strong> <%= @recipe.cuisine %></p>
+
+    <p><strong>Prep Time:</strong> <%= @recipe.prep_time %> min</p>
+    <p><strong>Cook Time:</strong> <%= @recipe.cook_time %> min</p>
+    <p><strong>Rating:</strong> <%= @recipe.ratings %> ⭐</p>
+  </div>
+
+  <%# INGREDIENTS %>
+  <div class="recipe-ingredients">
+    <h2>Ingredients</h2>
+    <ul>
+      <% @recipe.recipe_ingredients.each do |ri| %>
+        <li><%= ri.raw_ingredient %></li>
+      <% end %>
+    </ul>
+  </div>
+
+</div>
+
+<%= link_to "Back to Recipes", recipes_path, class: "back-link" %>
+
+<style>
+.recipe-show-container {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-top: 20px;
+}
+
+.recipe-show-image {
+  width: 350px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.recipe-info p {
+  margin: 6px 0;
+}
+
+.recipe-ingredients {
+  margin-top: 20px;
+}
+
+.back-link {
+  margin-top: 20px;
+  display: inline-block;
+}
+</style>
