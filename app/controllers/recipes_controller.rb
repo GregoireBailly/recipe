@@ -8,8 +8,8 @@ class RecipesController < ApplicationController
       ingredient_ids = params[:ingredient_ids].map(&:to_i)
       @recipes = Recipe.joins(:recipe_ingredients)
                        .where(recipe_ingredients: { ingredient_id: ingredient_ids })
-                       .group('recipes.id')
-                       .having('COUNT(recipe_ingredients.id) = ?', ingredient_ids.size)
+                       .group("recipes.id")
+                       .having("COUNT(recipe_ingredients.id) = ?", ingredient_ids.size)
     else
       @recipes = Recipe.none
     end

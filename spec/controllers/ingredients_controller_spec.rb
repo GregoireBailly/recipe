@@ -39,7 +39,7 @@ RSpec.describe IngredientsController, type: :controller do
         subject
         json = JSON.parse(response.body)
         names = json.map { |i| i["name"] }
-  
+
         expect(names).to include("pepper")
         expect(names).not_to include("salt")
       end
@@ -51,7 +51,7 @@ RSpec.describe IngredientsController, type: :controller do
           subject
           json = JSON.parse(response.body)
           names = json.map { |i| i["name"] }
-    
+
           expect(names).to include("pepper")
         end
       end

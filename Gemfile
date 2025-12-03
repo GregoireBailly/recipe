@@ -64,6 +64,6 @@ end
 
 gem "dotenv-rails", groups: [ :development, :test ]
 
-gem "rspec-rails", "~> 8.0", groups: [:development, :test]
+gem "rspec-rails", "~> 8.0", groups: [ :development, :test ]
 
-gem "pry", "~> 0.15.2", groups: [:development, :test]
+gem "pry", "~> 0.15.2", groups: [ :development, :test ]
