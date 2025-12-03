@@ -100,20 +100,4 @@ jobs:
         with:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
-          if-no-files-found: ignore
-  
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: test
-    runs-on: ubuntu-latest
-    container: ghcr.io/railwayapp/cli:latest
-    env:
-      SVC_ID: 37e9f032-a358-4445-826e-f0de2da27949
-      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-    steps:
-      - uses: actions/checkout@v6
-      - name: Deploy to Railway
-        run: railway up --service=${{ env.SVC_ID }}
-      - name: Seed production DB and run normalizer (TEMP)
-        run: |
-          railway run --service=${{ env.SVC_ID }} "bin/rails db:seed && bin/rails runner 'IngredientNormalizer.run!'"        
+          if-no-files-found: ignore       
