@@ -14,6 +14,6 @@ class IngredientsController < ApplicationController
   def fetch_ingredient_suggestions(substring)
     return Ingredient.order(:name) if substring.strip.empty?
 
-    Ingredient.where("name LIKE ?", "%#{query.downcase}%") # name is already stored in lowercase
+    Ingredient.where("name LIKE ?", "%#{substring.downcase}%") # name is already stored in lowercase
   end
 end
