@@ -1,0 +1,90 @@
+<h1>Find Recipes</h1>
+
+<div class="search-container">
+  <%= form_with url: search_recipes_path, method: :get, local: false, id: "recipe-search-form" do |f| %>
+    <label for="ingredient-select">Select ingredients:</label>
+    <select id="ingredient-select" name="ingredient_ids[]" multiple></select>
+    <%= f.submit "Search", class: "search-btn" %>
+  <% end %>
+</div>
+
+<div id="recipe-results">
+  <% @recipes&.each do |recipe| %>
+    <div class="recipe-card">
+      <h2><%= recipe.title %></h2>
+      <p><strong>Category:</strong> <%= recipe.category %></p>
+    </div>
+  <% end %>
+</div>
+
+<%= javascript_include_tag "https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js" %>
+<%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" %>
+
+<style>
+.search-container {
+  margin-bottom: 20px;
+}
+
+#ingredient-select {
+  width: 100%;
+}
+
+.search-btn {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.recipe-card {
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background: #f7f7f7;
+  border: 1px solid #ddd;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const select = document.getElementById('ingredient-select');
+
+  const choices = new Choices(select, {
+    removeItemButton: true,
+    searchResultLimit: 12,
+    placeholderValue: 'Choose ingredients…',
+    searchPlaceholderValue: 'Type to search…'
+  });
+
+  // On first click or when no text is typed → fetch alphabetical list
+  async function loadInitialIngredients() {
+    const res = await fetch("<%= autocomplete_ingredients_path %>");
+    const items = await res.json();
+    choices.setChoices(items, 'id', 'name', true);
+  }
+
+  // Load initial ingredients once, on first interaction
+  let initialLoaded = false;
+  select.addEventListener('showDropdown', async () => {
+    if (!initialLoaded) {
+      initialLoaded = true;
+      await loadInitialIngredients();
+    }
+  });
+
+  // Listen to the Choices internal search input
+  document.addEventListener('input', async (e) => {
+    if (!e.target.classList.contains('choices__input--cloned')) return;
+
+    const q = e.target.value.trim();
+
+    const url = "<%= autocomplete_ingredients_path %>" + (q ? ("?q=" + encodeURIComponent(q)) : "");
+    const res = await fetch(url);
+    const items = await res.json();
+    choices.setChoices(items, 'id', 'name', true);
+  });
+});
+</script>

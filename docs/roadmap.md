@@ -34,6 +34,6 @@ Think about structure, normalization, and search opti
 
 ## User stories
 
-- As a cook, I want to provide the application with a list of ingredients I own in oder to be given the 3 most relevant recipes I can cook.
+- As a cook, I want to provide the application with a list of ingredients I own in order to be given the 10 most relevant recipes I can cook.
 
 - As a user that ran a first search, if I'm not satisfied with the first recipes, I want to be able to relauch the "search" to get different recipes.
