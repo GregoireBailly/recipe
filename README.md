@@ -1,3 +1,58 @@
+# Recipe
+Here is a rails application to answer to the Problem Statement that can be find bellow.
+
+I chose to work on 2 user stories that are the very minimal features to test something with "real" users: 
+- As an end user (aspiring cook), I want to provide the application with a list of ingredients I own in order to be given the 10 most relevant recipes I can cook.
+- As an end user, once I chose a recipe, I want to be able to see its details (ingredient list, preparation time, ...).
+
+The main philosophy was to go fast to propose an MVP available to user, not perfect but from which we can then iterate.
+
+## Technical Infos
+- This application is deployed on a railway server (https://gregoirebailly-production.up.railway.app/)
+- Currently the search (finding relevant recipe) works by:
+  - finding all recipes with at least 1 ingredient matching the selected ones
+  - computing the number of ingredients matched
+  - ordering using this number and then the rating of the recipes
+
+## Next steps/Improvements
+### Data Quality
+The main point improvement that could bring nice value is the data cleaning.
+On my side I ran a static cleaning of the ingredients. This could be improved for example with some clustering of the normalized Ingredients. (reworking on the Ingredients table).
+
+### Tests
+Testing of this application is for now very light. One of the next steps would be to complete the testing with integration and why not E2E tests.
+
+### Cleaning
+The implementation and deployment was kind of messy, it could be interesting to do a cleaning pass (ex: minitest was replaced by rspec in the middle, rails generated some unused files (mailer), ...). I also saw the dependabot PRs, they could be merged to update dependencies.
+
+## Local setup
+### Prerequisite
+- Ruby 3.4.2
+- Rails 8.0.4
+
+### Steps
+To run locally, you can use the provided docker-compose that will run a pg instance.
+- `docker compose up`
+- `bundle install`
+- create a `.env` with the database url (`DATABASE_URL=postgresql://recipe:password@localhost:5432/recipe_development`)
+- `bin/rails db:setup`
+Then you need to setup and seed the db:
+- `rails db:create db:migrate`
+- `rails db:seed` Will create the recipe with their 'raw ingredients' (in recipe_ingredients)
+- `rails runner 'IngredientNormalizer.run!'` Will create 'cleaned' Ingredients from recipe_ingredients
+- `rails server` Starts the app on localhost:3000
+
+## Railway setup
+- On push on main, railway waits for the ci then pull the code
+- It then rebuilds the docker image and run it
+- It also runs a pg instance in parallel
+- The rails deployment needs 2 env var (setup direclty in railway): 
+  - DATABASE_URL
+  - RAILS_MASTER_KEY
+
+---
+
+
 # Problem statement
 
 ### _It's dinner time!_ Create an application that helps users find the most relevant recipes that they can prepare with the ingredients that they have at home
