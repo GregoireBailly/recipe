@@ -5,7 +5,7 @@ class AddUniquenessIndexes < ActiveRecord::Migration[8.0]
 
       add_index :ingredients, :name, unique: true
       add_index :recipe_ingredients,
-              [:recipe_id, :raw_ingredient],
+              [ :recipe_id, :raw_ingredient ],
               unique: true,
               name: "index_recipe_ingredients_on_recipe_and_raw"
   end

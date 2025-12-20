@@ -1,5 +1,4 @@
 class IngredientNormalizer
-
   BATCH_SIZE = 1000
     # Precompile big regexes for speed
     UNITS = %w[
@@ -7,7 +6,7 @@ class IngredientNormalizer
         gram grams g kg kilogram kilograms ml liter liters pinch handful inch pint
     ]
     UNITS_REGEX = /\b(#{UNITS.join("|")})\b/.freeze
-      
+
     DESCRIPTORS = %w[
         chopped diced minced sliced grated shredded ground cored cubed julienned
         fresh dried crushed roasted baked fried steamed boiled
@@ -73,7 +72,7 @@ class IngredientNormalizer
     ingredient_cache = Ingredient.all.index_by(&:name)
     initial_ingredient_count = ingredient_cache.size
     updates = []
-    
+
     unnormalized_r_ingredients = RecipeIngredient.where(ingredient_id: nil)
     puts "  Found #{unnormalized_r_ingredients.count} unnormalized recipe ingredients to process."
 
@@ -92,7 +91,7 @@ class IngredientNormalizer
       end
       puts "  Processed batch of #{batch.size} recipe ingredients."
     end
-      
+
     end_time = Time.now
     puts "Ingredient normalization completed in #{end_time - start_time} seconds."
     puts "  Created #{ingredient_cache.size - initial_ingredient_count} new ingredients."
