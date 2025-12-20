@@ -1,4 +1,30 @@
 class IngredientNormalizer
+
+  BATCH_SIZE = 1000
+    # Precompile big regexes for speed
+    UNITS = %w[
+        teaspoon teaspoons tablespoon tablespoons cup cups
+        gram grams g kg kilogram kilograms ml liter liters pinch handful inch pint
+    ]
+    UNITS_REGEX = /\b(#{UNITS.join("|")})\b/.freeze
+      
+    DESCRIPTORS = %w[
+        chopped diced minced sliced grated shredded ground cored cubed julienned
+        fresh dried crushed roasted baked fried steamed boiled
+        lukewarm warm cold hot fresh raw organic
+        large small whole crushed peeled seeded
+        unsalted salted melted softened
+        extra-virgin virgin
+        large small medium
+        divided halved quartered
+        finely coarsely thickly thinly
+        starched riced trimmed
+        more
+    ]
+    DESCRIPTORS_REGEX = /\b(#{DESCRIPTORS.join("|")})\b/.freeze
+
+
+
   def self.normalize(s)
     s = s.dup.downcase
     # Remove content within parentheses (ex: "12 fluid ounces)")
@@ -14,29 +40,13 @@ class IngredientNormalizer
     s.gsub!(/\b\d+\s*\/\s*\d+\b/, "")
     s.gsub!(/[¼½¾⅓⅔⅛⅜⅝⅞]/, "")
 
-
-    units = %w[
-        teaspoon teaspoons tablespoon tablespoons cup cups
-        gram grams g kg kilogram kilograms ml liter liters pinch handful inch pint
-    ]
-    s.gsub!(/\b(#{units.join("|")})\b/, "")
+    # Remove units
+    s.gsub!(UNITS_REGEX, "")
 
     # Remove adjective descriptors
-    descriptors = %w[
-        chopped diced minced sliced grated shredded ground cored cubed julienned
-        fresh dried crushed roasted baked fried steamed boiled
-        lukewarm warm cold hot fresh raw organic
-        large small whole crushed peeled seeded
-        unsalted salted melted softened
-        extra-virgin virgin
-        large small medium
-        divided halved quartered
-        finely coarsely thickly thinly
-        starched riced trimmed
-        more
-    ]
-    s.gsub!(/\b(#{descriptors.join("|")})\b/, "")
+    s.gsub!(DESCRIPTORS_REGEX, "")
 
+    # Remove common phrases
     s.gsub!(/,?\s*to taste/, "")
     s.gsub!(/,?\s*or to taste/, "")
     s.gsub!(/,?\s*or more to taste/, "")
@@ -56,18 +66,36 @@ class IngredientNormalizer
 
   # Process all recipe ingredients without linked ingredient
   def self.run!
+    puts "Starting ingredient normalization..."
+    start_time = Time.now
+
+    # cache existing ingredients to minimize DB queries
+    ingredient_cache = Ingredient.all.index_by(&:name)
+    initial_ingredient_count = ingredient_cache.size
+    updates = []
+    
     unnormalized_r_ingredients = RecipeIngredient.where(ingredient_id: nil)
-    ri_count = unnormalized_r_ingredients.count
-    ingredients_before = Ingredient.count
+    puts "  Found #{unnormalized_r_ingredients.count} unnormalized recipe ingredients to process."
 
-    unnormalized_r_ingredients.find_each do |ri|
-        normalized_name = normalize(ri.raw_ingredient)
+    unnormalized_r_ingredients.find_in_batches(batch_size: BATCH_SIZE) do |batch|
+      batch.each do |ri|
+          normalized_name = normalize(ri.raw_ingredient)
+          if normalized_name.blank?
+            puts "⚠️  Empty normalized ingredient for RecipeIngredient ID=#{ri.id}: '#{ri.raw_ingredient}'"
+            next
+          end
 
-        ingredient = Ingredient.find_or_create_by!(name: normalized_name)
-        ri.update!(ingredient: ingredient)
+          ingredient = ingredient_cache[normalized_name] || Ingredient.create!(name: normalized_name)
+          ingredient_cache[normalized_name] ||= ingredient
+
+          ri.update!(ingredient: ingredient)
+      end
+      puts "  Processed batch of #{batch.size} recipe ingredients."
     end
-
-    created_ingredients = Ingredient.count - ingredients_before
-    puts "Recipe ingredients processed: #{ri_count}, Unique ingredients created: #{created_ingredients}"
+      
+    end_time = Time.now
+    puts "Ingredient normalization completed in #{end_time - start_time} seconds."
+    puts "  Created #{ingredient_cache.size - initial_ingredient_count} new ingredients."
+    puts "  Processed #{unnormalized_r_ingredients.count} recipe ingredients."
   end
 end

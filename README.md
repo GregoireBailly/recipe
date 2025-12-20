@@ -1,5 +1,7 @@
 # Recipe
-Here is a rails application to answer to the Problem Statement that can be find bellow.
+Here is a rails application developped to practise rails development skills and best practices. The idea is to answer the following Problem Statement (details can be found bellow):
+
+> _It's dinner time!_ Create an application that helps users find the most relevant recipes that they can prepare with the ingredients that they have at home
 
 I chose to work on 2 user stories that are the very minimal features to test something with "real" users: 
 - As an end user (aspiring cook), I want to provide the application with a list of ingredients I own in order to be given the 10 most relevant recipes I can cook.
@@ -8,7 +10,7 @@ I chose to work on 2 user stories that are the very minimal features to test som
 The main philosophy was to go fast to propose an MVP available to user, not perfect but from which we can then iterate.
 
 ## Technical Infos
-- This application is deployed on a railway server (https://gregoirebailly-production.up.railway.app/)
+- This application is/was deployed on a railway server (https://gregoirebailly-production.up.railway.app/)
 - Currently the search (finding relevant recipe) works by:
   - finding all recipes with at least 1 ingredient matching the selected ones
   - computing the number of ingredients matched
@@ -39,7 +41,7 @@ To run locally, you can use the provided docker-compose that will run a pg insta
 Then you need to setup and seed the db:
 - `rails db:create db:migrate`
 - `rails db:seed` Will create the recipe with their 'raw ingredients' (in recipe_ingredients)
-- `rails runner 'IngredientNormalizer.run!'` Will create 'cleaned' Ingredients from recipe_ingredients
+- `rails ingredients:normalize` Will create 'cleaned' Ingredients from recipe_ingredients and link those to the newly created normalized Ingredients
 - `rails server` Starts the app on localhost:3000
 
 ## Railway setup
