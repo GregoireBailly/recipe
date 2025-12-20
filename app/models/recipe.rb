@@ -1,6 +1,7 @@
 class Recipe < ApplicationRecord
     has_many :recipe_ingredients, dependent: :destroy
 
+      validates :title, presence: true, uniqueness: true
 
     # Virtual attribute for the view to show matched ingredient count
     attr_accessor :matched_ingredient_count
