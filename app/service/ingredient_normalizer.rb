@@ -74,7 +74,8 @@ class IngredientNormalizer
     updates = []
 
     unnormalized_r_ingredients = RecipeIngredient.where(ingredient_id: nil)
-    puts "  Found #{unnormalized_r_ingredients.count} unnormalized recipe ingredients to process."
+    count_to_process = unnormalized_r_ingredients.count
+    puts "  Found #{count_to_process} unnormalized recipe ingredients to process."
 
     unnormalized_r_ingredients.find_in_batches(batch_size: BATCH_SIZE) do |batch|
       batch.each do |ri|
@@ -95,6 +96,6 @@ class IngredientNormalizer
     end_time = Time.now
     puts "Ingredient normalization completed in #{end_time - start_time} seconds."
     puts "  Created #{ingredient_cache.size - initial_ingredient_count} new ingredients."
-    puts "  Processed #{unnormalized_r_ingredients.count} recipe ingredients."
+    puts "  Processed #{count_to_process} recipe ingredients."
   end
 end
