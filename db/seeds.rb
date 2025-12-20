@@ -42,6 +42,7 @@ json.each_slice(BATCH_SIZE) do |batch|
         unique_by: %i[recipe_id raw_ingredient] # Clean up (skip) duplicate ingredients
       ) if ingredients.any?
     end
+    puts "Seeded batch of #{batch.size} recipes"
   end
 end
 end_time = Time.current
